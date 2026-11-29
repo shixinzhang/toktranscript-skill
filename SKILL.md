@@ -31,7 +31,8 @@ Preserve other servers. Do not overwrite a different server already named `toktr
 
 - **Codex:** use `codex mcp list`, then, only if absent:
   `codex mcp add toktranscript --url https://toktranscript-backend-production.up.railway.app/mcp`.
-  Start `codex mcp login toktranscript` when sign-in is needed.
+  When sign-in or missing permissions require authorization, use
+  `codex mcp login toktranscript --scopes transcripts:read,transcripts:write,subtitles:translate,videos:download`.
 - **Claude Code:** inspect existing connections; if absent, use
   `claude mcp add --transport http --scope user toktranscript https://toktranscript-backend-production.up.railway.app/mcp`.
   Use project scope if that is the permitted scope, then authenticate through `/mcp`.
@@ -47,7 +48,11 @@ Preserve other servers. Do not overwrite a different server already named `toktr
 Never request passwords, API keys or bearer tokens in chat, copy tokens out of another
 client's storage, install unrelated software, or claim that writing config completes OAuth.
 Let the user sign in and approve the normal client connection. Verify by actually calling
-`get_transcription_options`. If a new turn is needed for tool discovery, say so accurately;
+`get_transcription_options` and inspect `granted_scopes`. History needs `transcripts:read`,
+new extraction needs `transcripts:write`, translation needs `subtitles:translate`, and
+downloads need `videos:download`. If the requested operation's scope is missing, use the
+client's normal reauthorization flow; buying credits does not grant OAuth permissions.
+If a new turn is needed for tool discovery, say so accurately;
 do not repeatedly reinstall or restart the application. Installation checks are read-only.
 
 If connection, authorization, quota or processing fails, explain the actual result and the
