@@ -63,10 +63,10 @@ compatibility with the existing TokTranscript plugin. The GitHub repository has 
 
 | Request | Workflow |
 | --- | --- |
-| “Extract the transcript from this TikTok: URL” | Check quota, extract once, return the transcript/card and workspace link |
-| “Get the English subtitles from this YouTube Short: URL” | Extract source captions and preserve timestamps |
-| “Translate these saved subtitles into Spanish” | Use the saved ID and the chosen language |
-| “Download this saved Instagram video at 720p” | Get available qualities, check account permission, return the requested download link |
+| “Extract the transcript from this TikTok: URL” | Reuse your history first; if absent, extract and return the transcript/card and workspace link |
+| “Get the English subtitles from this YouTube Short: URL” | Read existing source captions or extract new ones, preserving timestamps |
+| “Translate this video into Spanish: URL” | Reuse or extract source captions, then translate into the chosen language |
+| “Download this Instagram video at 720p: URL” | Reuse a saved source or download the URL directly; no transcript required |
 | “Find my recent Facebook Reel transcripts” | Read your own saved history and selected transcripts |
 | “How many credits do I have?” | Read current quota and account/payment options |
 | “I paid; continue the previous request” | Check the updated quota and resume through the existing connection |
@@ -89,10 +89,11 @@ can have a different feature set; the Skill does not imply universal platform su
 The Skill uses the hosted TokTranscript MCP. It does not ship a local extractor or bypass
 normal account limits with `yt-dlp` or scraping. Extraction, translation and downloads follow
 your existing credit/reuse rules. Reading options, history and saved transcripts is free.
-Download links require Pro or Max and are public to anyone holding the link. New video-only
-requests need a saved source record; the agent explains any transcript-preparation cost or
-opens the website tools instead of silently charging an extra extraction. The source must
-have accessible captions for the current transcript-based preparation workflow.
+Video URLs work whether previously saved or new. Transcript and translation tools check
+your own history first, then extract missing captions using normal quota. Download tools
+accept a public URL directly, including videos without captions, and do not run an extra
+transcript extraction. Download links require Pro or Max and are public to anyone holding
+the link. Source platform accessibility and the normal download limits still apply.
 
 If quota or membership is insufficient, the agent shows the actual credit-pack or plan
 links, you choose and pay on TokTranscript, and the agent can continue after you ask. No

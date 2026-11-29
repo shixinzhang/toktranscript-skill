@@ -1,7 +1,7 @@
 ---
 name: video-transcripts
 description: >-
-  Extract or read video transcripts and captions, translate saved subtitles, download videos,
+  Extract or read video transcripts and captions, translate subtitles, download videos,
   or check quota through TokTranscript MCP. Use for public TikTok videos, Instagram videos
   and Reels, YouTube videos and Shorts, and Facebook Reels. 提取视频文稿、字幕、下载视频、
   翻译字幕或查询 TokTranscript 积分时使用；支持 TikTok、Instagram、YouTube、Facebook。
@@ -59,23 +59,29 @@ recognition, and do not present another tool's output as TokTranscript output.
 | User wants | TokTranscript tool |
 | --- | --- |
 | Quota, credits, languages or fresh payment links | `get_transcription_options` |
-| A transcript from a public video URL | `extract_video_transcript` with `url` |
+| A transcript from a public video URL, saved or new | `get_video_transcript` or `extract_video_transcript` with `url` |
 | Saved transcript text or another page | `get_video_transcript` with `transcript_id` and returned pagination |
-| Saved videos/history | `list_video_transcripts` with `offset` / `limit` |
-| Subtitle translation | `translate_video_subtitles` with `transcript_id` and `target_language` |
-| Available video qualities | `get_video_download_options` with `transcript_id` |
-| A video download link | `download_video` with `transcript_id` and an offered `quality` |
+| Find a video in history / browse history | `list_video_transcripts` with `url`, or `offset` / `limit` |
+| Subtitle translation | `translate_video_subtitles` with `url` or `transcript_id`, and `target_language` |
+| Available video qualities | `get_video_download_options` with `url` or `transcript_id` |
+| A video download link | `download_video` with `url` or `transcript_id`, and an offered `quality` |
 
 Read the actual tool schemas and returned fields. Use the requested operation rather than
 starting extra summaries, translations, downloads or subscriptions.
 
 ## Extract, read and export transcripts
 
-Check the latest options and quota before new processing. Call `extract_video_transcript`
-for the supplied public single-video URL. Reuse the returned record instead of extracting
-again for reading, copying, translating or downloading. Free-plan extractions may appear
-in public Plaza under the website's rules; disclose this before a first extraction.
-Paid-plan content follows the website's privacy rules.
+For a supplied public single-video URL, first reuse usable captions from the linked
+account history. URL-based transcript tools perform this lookup automatically, or use
+`list_video_transcripts(url=...)` to check explicitly. A history miss means extract and
+save the requested transcript, not refuse the request or ask the user to save it first.
+Do not require the user to know a transcript ID. Existing IDs remain useful for free
+reading and pagination. Do not extract another account's record or treat it as the user's.
+
+Check the latest options before new processing. An exhausted balance does not prevent
+reading existing history. Reuse returned records for later steps. Free-plan new extractions
+may appear in public Plaza under the website's rules; disclose this before a first
+extraction. Paid-plan content follows the website's privacy rules.
 
 Present returned `transcript_text` when the host permits it. Keep `workspace_url` and explain
 that it opens in a browser signed in to the same TokTranscript account as this connection.
@@ -93,22 +99,20 @@ capabilities permit it; do not invent missing words or timestamp boundaries.
 Use the user's explicit target language, or the `preferred_language` returned by
 `get_transcription_options`. If neither is set, ask. `none` means retain the source until
 the user asks for translation. Never silently default to English or generate a substitute
-translation outside the requested TokTranscript workflow. Use the saved transcript ID,
-preserve timestamps, and distinguish source text from translated text. Translation uses
-normal account credits; a grant of translation permission does not start translation.
+translation outside the requested TokTranscript workflow. Supply the video URL or an
+existing transcript ID. A URL reuses history first; if absent, the tool extracts the
+original then translates, following both operations' normal account charges. Reuse a
+complete saved translation in the same language. Preserve timestamps and distinguish
+source text from translated text. A grant of translation permission does not start it.
 
 ## Download videos
 
-A download request uses `get_video_download_options` then `download_video`. It needs a
-saved video record in the linked account. Use an ID already provided or find the matching
-URL in `list_video_transcripts`; follow the returned pagination when needed.
-
-If there is no saved record and the user only requested a download, explain that the
-current MCP workflow first needs a transcript/source record and that new extraction can
-use quota. Do not silently start an extra paid extraction. Offer the website's download
-tools at https://toktranscript.com/tools, or prepare the record through MCP if the user
-chooses that workflow. Do not claim a captionless or unsupported URL can always be
-prepared through transcript extraction.
+A download request uses `get_video_download_options` then `download_video`, supplying a
+public video URL or an existing transcript ID. The tools first reuse a matching source
+from the linked account history; if absent, they inspect/download the public source
+directly. A saved transcript and available captions are not prerequisites. Do not start
+an extra transcript extraction for a download-only request. Looking up qualities is free;
+creating the download link follows the account's normal download/reuse charges.
 
 Use the requested quality if offered. If the user did not choose one, show the available
 choices and ask; never invent quality codes or upgrade the requested quality silently.
