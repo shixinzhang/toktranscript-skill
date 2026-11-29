@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "toktranscript": {
+      "url": "https://toktranscript-backend-production.up.railway.app/mcp"
+    }
+  }
+}
